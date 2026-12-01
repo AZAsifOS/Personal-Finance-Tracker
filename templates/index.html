@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="Offline-first personal finance tracker">
+  <title>My Finance — Personal Tracker</title>
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark">৳</span><div><b>My Finance</b><small>PERSONAL TRACKER</small></div></div>
+    <nav id="navigation">
+      <button class="nav-item active" data-page="dashboard"><span>▦</span> Dashboard</button>
+      <button class="nav-item" data-page="transactions"><span>↕</span> Transactions</button>
+      <button class="nav-item" data-page="categories"><span>◈</span> Categories</button>
+      <button class="nav-item" data-page="budget"><span>▣</span> Budget</button>
+      <button class="nav-item" data-page="calendar"><span>▦</span> Calendar</button>
+      <button class="nav-item" data-page="reports"><span>▤</span> Monthly Summary</button>
+      <button class="nav-item" data-page="insights"><span>✦</span> Smart Insights</button>
+      <button class="nav-item" data-page="goals"><span>◎</span> Savings Goals</button>
+      <button class="nav-item" data-page="settings"><span>⚙</span> Settings & Backup</button>
+    </nav>
+    <div class="sidebar-note"><span class="status-dot"></span> Offline-first storage<br><small>Your records stay in this browser.</small></div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div><p class="eyebrow" id="todayLabel">PERSONAL FINANCE</p><h1 id="pageTitle">Dashboard</h1></div>
+      <div class="top-actions"><span class="offline-pill"><i></i> Local mode</span><button class="primary-btn" id="quickAdd">＋ Add transaction</button></div>
+    </header>
+
+    <section class="page active" id="page-dashboard">
+      <div class="welcome-row"><div><h2>Your money, clearly tracked.</h2><p>A simple view of where your money goes.</p></div><div class="month-select"><label for="dashMonth">Month</label><input type="month" id="dashMonth"></div></div>
+      <div class="stats-grid">
+        <article class="stat-card"><div class="stat-top"><span>Total Income</span><span class="stat-icon income">↗</span></div><strong id="dashIncome">৳0</strong><small>Money received this month</small></article>
+        <article class="stat-card"><div class="stat-top"><span>Total Expense</span><span class="stat-icon expense">↘</span></div><strong id="dashExpense">৳0</strong><small>Money spent this month</small></article>
+        <article class="stat-card"><div class="stat-top"><span>Remaining Balance</span><span class="stat-icon balance">৳</span></div><strong id="dashBalance">৳0</strong><small>Income minus expenses</small></article>
+        <article class="stat-card"><div class="stat-top"><span>Net Savings</span><span class="stat-icon savings">✦</span></div><strong id="dashSavings">৳0</strong><small>Current month's net amount</small></article>
+      </div>
+      <div class="content-grid">
+        <article class="panel"><div class="panel-heading"><div><h3>Spending by category</h3><p>How this month's expenses are distributed</p></div><span class="subtle-tag">THIS MONTH</span></div><div id="categoryChart" class="category-chart"></div><div id="categoryLegend" class="legend"></div></article>
+        <article class="panel"><div class="panel-heading"><div><h3>Recent transactions</h3><p>Your latest recorded activity</p></div><button class="text-btn" data-go="transactions">View all →</button></div><div id="recentList" class="transaction-list"></div></article>
+      </div>
+      <article class="panel trend-panel"><div class="panel-heading"><div><h3>Daily spending</h3><p>Expense total by day for the selected month</p></div></div><div id="dailyBars" class="daily-bars"></div></article>
+    </section>
+
+    <section class="page" id="page-transactions">
+      <div class="section-toolbar"><div><h2>Transactions</h2><p>All the income and expenses you have recorded.</p></div><button class="primary-btn" id="addFromTransactions">＋ Add transaction</button></div>
+      <div class="filter-row"><input id="searchInput" type="search" placeholder="Search notes or category…"><select id="typeFilter"><option value="all">All types</option><option value="expense">Expenses</option><option value="income">Income</option></select><select id="categoryFilter"><option value="all">All categories</option></select><input type="month" id="transactionMonth"></div>
+      <div class="panel table-panel"><div class="table-wrap"><table><thead><tr><th>DETAILS</th><th>CATEGORY</th><th>DATE</th><th>TYPE</th><th class="align-right">AMOUNT</th><th></th></tr></thead><tbody id="transactionRows"></tbody></table></div><div id="emptyTransactions" class="empty-state" hidden>No transactions found. Add your first transaction.</div></div>
+    </section>
+
+    <section class="page" id="page-categories">
+      <div class="section-toolbar"><div><h2>Categories</h2><p>Organize spending and income your way.</p></div></div>
+      <div class="category-layout"><div class="panel"><div class="panel-heading"><div><h3>Expense categories</h3><p>Used to group your spending</p></div></div><div id="expenseCategories" class="category-list"></div></div>
+      <div class="panel"><div class="panel-heading"><div><h3>Income categories</h3><p>Used to group money received</p></div></div><div id="incomeCategories" class="category-list"></div></div></div>
+      <div class="panel add-category-panel"><h3>Create a category</h3><form id="categoryForm" class="inline-form"><input id="newCategoryName" maxlength="28" placeholder="Category name" required><select id="newCategoryType"><option value="expense">Expense</option><option value="income">Income</option></select><button class="primary-btn">Add category</button></form></div>
+    </section>
+
+    <section class="page" id="page-budget">
+      <div class="section-toolbar"><div><h2>Monthly Budget</h2><p>Set spending limits and monitor category-wise progress.</p></div><input type="month" id="budgetMonth"></div>
+      <div class="stats-grid compact-stats">
+        <article class="stat-card"><span>Total budget</span><strong id="budgetTotal">৳0</strong></article>
+        <article class="stat-card"><span>Spent so far</span><strong id="budgetSpent">৳0</strong></article>
+        <article class="stat-card"><span>Budget remaining</span><strong id="budgetRemaining">৳0</strong></article>
+        <article class="stat-card"><span>Categories over budget</span><strong id="budgetOverCount">0</strong></article>
+      </div>
+      <div class="panel"><div class="panel-heading"><div><h3>Category budgets</h3><p>Set a monthly limit for each expense category.</p></div></div><div id="budgetList" class="budget-list"></div></div>
+      <div class="panel add-category-panel"><h3>Set or update a budget</h3>
+        <form id="budgetForm" class="inline-form budget-form">
+          <select id="budgetCategory" required></select><input id="budgetAmount" type="number" min="0.01" max="999999999" step="0.01" placeholder="Monthly limit (BDT)" required><button class="primary-btn">Save budget</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="page" id="page-calendar">
+      <div class="section-toolbar"><div><h2>Expense Calendar</h2><p>Select a day to inspect that day's income and expenses.</p></div><input type="month" id="calendarMonth"></div>
+      <div class="calendar-layout">
+        <article class="panel"><div class="calendar-weekdays"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div><div id="calendarGrid" class="calendar-grid"></div><div class="calendar-legend"><span><i class="legend-dot" style="background:#e8757d"></i> Expense recorded</span><span><i class="legend-dot" style="background:#25a982"></i> Income recorded</span></div></article>
+        <article class="panel calendar-detail"><div class="panel-heading"><div><h3 id="calendarSelectedTitle">Select a date</h3><p id="calendarSelectedTotals">Daily transaction details</p></div></div><div id="calendarDayList" class="transaction-list"><div class="empty-state">Choose a calendar date to see transactions.</div></div></article>
+      </div>
+    </section>
+
+    <section class="page" id="page-reports">
+      <div class="section-toolbar"><div><h2>Monthly Summary</h2><p>A clear breakdown of your monthly money flow.</p></div><input type="month" id="reportMonth"></div>
+      <div class="stats-grid compact-stats"><article class="stat-card"><span>Total income</span><strong id="reportIncome">৳0</strong></article><article class="stat-card"><span>Total expense</span><strong id="reportExpense">৳0</strong></article><article class="stat-card"><span>Net balance</span><strong id="reportNet">৳0</strong></article><article class="stat-card"><span>Daily average expense</span><strong id="reportAverage">৳0</strong></article></div>
+      <div class="content-grid"><article class="panel"><div class="panel-heading"><div><h3>Expense breakdown</h3><p>Category-wise totals</p></div></div><div id="reportBreakdown" class="breakdown-list"></div></article><article class="panel"><div class="panel-heading"><div><h3>Monthly highlights</h3><p>Useful details from this month</p></div></div><div id="reportHighlights" class="highlights"></div></article></div>
+      <article class="panel comparison-panel"><div class="panel-heading"><div><h3>Compared with previous month</h3><p>See how your spending and income changed.</p></div></div><div id="monthComparison" class="comparison-grid"></div></article>
+      <article class="panel comparison-panel"><div class="panel-heading"><div><h3>Six-month cash-flow trend</h3><p>Income and expenses across the selected month and five months before it.</p></div></div><div id="advancedAnalytics"></div></article>
+    </section>
+
+    <section class="page" id="page-insights">
+      <div class="section-toolbar"><div><h2>Smart Insights</h2><p>Helpful observations calculated from your recorded transactions.</p></div><input type="month" id="insightMonth"></div>
+      <div class="stats-grid compact-stats"><article class="stat-card"><span>Savings rate</span><strong id="insightSavingsRate">—</strong></article><article class="stat-card"><span>Average daily expense</span><strong id="insightDailyAverage">৳0</strong></article><article class="stat-card"><span>Largest expense</span><strong id="insightLargestExpense">৳0</strong></article><article class="stat-card"><span>Expense records</span><strong id="insightExpenseCount">0</strong></article></div>
+      <article class="panel"><div class="panel-heading"><div><h3>Your money insights</h3><p>Suggestions are based only on the data you entered.</p></div></div><div id="smartInsightList" class="insight-list"></div></article>
+    </section>
+
+    <section class="page" id="page-goals">
+      <div class="section-toolbar"><div><h2>Savings Goals</h2><p>Create targets and track your progress over time.</p></div></div>
+      <div class="panel add-category-panel"><h3>Create a savings goal</h3><form id="goalForm" class="inline-form goal-form"><input id="goalName" maxlength="45" placeholder="Goal name (e.g. New laptop)" required><input id="goalTarget" type="number" min="1" max="999999999" step="0.01" placeholder="Target amount (BDT)" required><input id="goalSaved" type="number" min="0" max="999999999" step="0.01" placeholder="Already saved (optional)" value="0"><input id="goalDate" type="date"><button class="primary-btn">Add goal</button></form></div>
+      <div id="goalsList" class="goals-grid"></div>
+    </section>
+
+    <section class="page" id="page-settings">
+      <div class="section-toolbar"><div><h2>Settings & Backup</h2><p>Keep your personal finance records safe.</p></div></div>
+      <div class="settings-grid"><article class="panel"><h3>Data backup</h3><p>Download a complete versioned copy of transactions, categories, budgets and savings goals.</p><button class="primary-btn" id="exportBackup">↓ Export backup</button><div class="divider"></div><h3>Restore backup</h3><p>Restore a valid backup file. Current local records will be replaced after confirmation.</p><label class="secondary-btn file-label">Choose backup file<input type="file" id="importBackup" accept=".json,application/json" hidden></label></article>
+      <article class="panel"><h3>Export transactions</h3><p>Download your transaction list as a CSV file that opens in Excel or Google Sheets.</p><button class="secondary-btn" id="exportCsv">↓ Export CSV</button><div class="divider"></div><h3>Storage information</h3><p id="storageInfo">Your records are stored locally in this browser using IndexedDB.</p><span class="safe-badge">● Local browser storage</span></article></div>
+      <div class="notice"><b>Important:</b> This app stores data on this device and browser only. It does not sync automatically across devices. Export backups regularly and keep a copy somewhere safe.</div>
+    </section>
+  </main>
+</div>
+
+<div class="modal-backdrop" id="transactionModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-heading"><div><p class="eyebrow">RECORD MONEY MOVEMENT</p><h2 id="modalTitle">Add transaction</h2></div><button class="icon-btn" id="closeModal" aria-label="Close">×</button></div>
+    <form id="transactionForm"><input type="hidden" id="editId"><div class="type-toggle"><label><input type="radio" name="txType" value="expense" checked><span>Expense</span></label><label><input type="radio" name="txType" value="income"><span>Income</span></label></div>
+      <label class="field-label">Amount (BDT)<input id="amountInput" type="number" min="0.01" max="999999999" step="0.01" placeholder="e.g. 250" required></label>
+      <div class="form-two"><label class="field-label">Category<select id="formCategory" required></select></label><label class="field-label">Date<input id="dateInput" type="date" required></label></div>
+      <label class="field-label">Note <span class="optional">(optional)</span><input id="noteInput" maxlength="100" placeholder="What was this for?"></label>
+      <label class="field-label">Payment method<select id="paymentInput"><option>Cash</option><option>bKash</option><option>Nagad</option><option>Rocket</option><option>Bank</option><option>Card</option><option>Other</option></select></label>
+      <div class="modal-actions"><button type="button" class="secondary-btn" id="cancelModal">Cancel</button><button class="primary-btn" id="saveTransaction">Save transaction</button></div>
+      <p class="form-error" id="formError" role="alert"></p>
+    </form>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="/static/js/app.js"></script>
+</body></html>
