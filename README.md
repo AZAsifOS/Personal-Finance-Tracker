@@ -37,3 +37,7 @@ python app.py
 ## Important data note
 This build stores transactions in the browser's IndexedDB on the device/browser where they were entered. Clearing browser data can remove local records, so use **Settings → Export Backup** regularly.
 Cross-device cloud sync is not included. This is a free, offline-first personal app.
+
+
+## Windows desktop storage (updated)
+The desktop build now runs pywebview with `private_mode=False` and stores its WebView profile under `%LOCALAPPDATA%\\MyFinance\\WebViewData`. This allows IndexedDB records to persist after closing and reopening the desktop app. The browser/PWA and desktop app use separate storage, so export a JSON backup from the old app and restore it in the new desktop build when migrating.
